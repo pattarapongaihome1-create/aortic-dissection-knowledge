@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aortic Dissection — Interactive Knowledge</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f1923; color: #e0e0e0; line-height: 1.6; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  
+  header { background: linear-gradient(135deg, #1b3a5c 0%, #0f1923 100%); padding: 40px 0; text-align: center; border-bottom: 3px solid #e67e22; margin-bottom: 30px; }
+  header h1 { font-size: 2.5em; color: #fff; margin-bottom: 8px; }
+  header p { color: #8899aa; font-size: 1.1em; }
+  
+  .nav-tabs { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+  .nav-tab { padding: 12px 24px; background: #1a2a3a; border: none; color: #8899aa; cursor: pointer; border-radius: 8px 8px 0 0; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+  .nav-tab:hover { background: #243447; color: #fff; }
+  .nav-tab.active { background: #1b3a5c; color: #fff; }
+  
+  .panel { display: none; background: #1a2a3a; border-radius: 0 8px 8px 8px; padding: 30px; min-height: 400px; }
+  .panel.active { display: block; }
+  
+  h2 { color: #e67e22; margin-bottom: 20px; font-size: 1.5em; }
+  h3 { color: #2c6fad; margin: 15px 0 8px; }
+  
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+  .card { background: #243447; border-radius: 8px; padding: 20px; border-left: 4px solid; }
+  .card.red { border-left-color: #c0392b; }
+  .card.blue { border-left-color: #2c6fad; }
+  .card.orange { border-left-color: #e67e22; }
+  .card.green { border-left-color: #27ae60; }
+  .card h4 { color: #fff; margin-bottom: 8px; }
+  .card p, .card li { color: #b0b8c0; font-size: 14px; }
+  .card ul { list-style: none; padding: 0; }
+  .card li { padding: 3px 0; }
+  .card li:before { content: "> "; color: #e67e22; }
+  
+  .classif-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  .classif-table th { background: #1b3a5c; color: #fff; padding: 10px; text-align: left; }
+  .classif-table td { padding: 10px; border-bottom: 1px solid #2a3a4a; }
+  .classif-table tr:hover td { background: #243447; }
+  .tag-a { display: inline-block; background: #c0392b; color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+  .tag-b { display: inline-block; background: #e67e22; color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+  
+  .quiz-question { background: #243447; border-radius: 8px; padding: 20px; margin-bottom: 15px; }
+  .quiz-question .q-text { color: #fff; font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+  .quiz-option { display: block; width: 100%; text-align: left; padding: 10px 16px; background: #1a2a3a; border: 1px solid #2a3a4a; border-radius: 6px; color: #b0b8c0; cursor: pointer; margin-bottom: 5px; font-size: 14px; transition: all 0.2s; }
+  .quiz-option:hover { background: #2a3a4a; border-color: #2c6fad; }
+  .quiz-option.correct { background: #1a4a2a; border-color: #27ae60; color: #5fe08a; }
+  .quiz-option.wrong { background: #4a1a1a; border-color: #c0392b; color: #e05f5f; }
+  .quiz-option:disabled { cursor: default; opacity: 0.8; }
+  .quiz-feedback { margin-top: 8px; padding: 8px 12px; border-radius: 6px; font-size: 13px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: #1a3a2a; color: #5fe08a; border: 1px solid #27ae60; }
+  .quiz-feedback.wrong { background: #3a1a1a; color: #e05f5f; border: 1px solid #c0392b; }
+  
+  .flashcard { background: #243447; border-radius: 12px; padding: 30px; margin-bottom: 15px; min-height: 150px; cursor: pointer; position: relative; transition: all 0.3s; border: 2px solid #2a3a4a; }
+  .flashcard:hover { border-color: #2c6fad; }
+  .flashcard .front { }
+  .flashcard .back { display: none; }
+  .flashcard.flipped .front { display: none; }
+  .flashcard.flipped .back { display: block; }
+  .flashcard .label { position: absolute; top: 8px; right: 12px; font-size: 11px; color: #667788; }
+  .flashcard .hint { position: absolute; bottom: 8px; right: 12px; font-size: 11px; color: #556677; }
+  
+  .algorithm-flow { padding: 20px; }
+  .algorithm-step { display: flex; align-items: center; margin-bottom: 0; }
+  .algo-box { background: #1b3a5c; padding: 12px 20px; border-radius: 8px; color: #fff; min-width: 200px; text-align: center; font-size: 14px; }
+  .algo-arrow { color: #e67e22; font-size: 20px; padding: 0 10px; }
+  .algo-branch { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .algo-branch-item { background: #243447; padding: 8px 15px; border-radius: 6px; border-left: 3px solid #2c6fad; font-size: 13px; }
+  
+  .score-meter { display: flex; align-items: center; gap: 15px; margin: 15px 0; padding: 15px; background: #243447; border-radius: 8px; }
+  .meter-bar { flex: 1; height: 20px; background: #1a2a3a; border-radius: 10px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 10px; transition: width 0.5s; }
+  .meter-label { min-width: 60px; text-align: right; font-weight: 600; }
+  
+  .drug-table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 13px; }
+  .drug-table th { background: #1b3a5c; color: #fff; padding: 8px; text-align: left; }
+  .drug-table td { padding: 8px; border-bottom: 1px solid #2a3a4a; }
+  .drug-table tr:hover td { background: #243447; }
+  
+  .progress-bar { background: #1a2a3a; border-radius: 10px; height: 6px; margin: 20px 0; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #2c6fad, #e67e22); border-radius: 10px; transition: width 0.3s; }
+  
+  .btn { padding: 10px 24px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: #2c6fad; color: #fff; }
+  .btn-primary:hover { background: #3580c0; }
+  .btn-orange { background: #e67e22; color: #fff; }
+  .btn-orange:hover { background: #f08a2e; }
+  .btn-small { padding: 6px 14px; font-size: 12px; }
+
+  @media (max-width: 768px) {
+    header h1 { font-size: 1.8em; }
+    .card-grid { grid-template-columns: 1fr; }
+    .nav-tab { padding: 8px 12px; font-size: 12px; }
+    .panel { padding: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Aortic Dissection</h1>
+    <p>Interactive Clinical Knowledge Base — Emergency Medicine</p>
+    <p style="font-size: 12px; color: #667788; margin-top: 8px;">Dr. Pung's ER Knowledge Base | UpToDate 2026 · Rosen's 10e · Tintinalli 9e</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" data-panel="classify">Classification</button>
+    <button class="nav-tab" data-panel="risk">ADD Score</button>
+    <button class="nav-tab" data-panel="manage">Management</button>
+    <button class="nav-tab" data-panel="drugs">Drugs</button>
+    <button class="nav-tab" data-panel="quiz">Quiz</button>
+    <button class="nav-tab" data-panel="flash">Flashcards</button>
+  </div>
+
+  <!-- PANEL 1: CLASSIFICATION -->
+  <div class="panel active" id="panel-classify">
+    <h2>Classification of Aortic Syndromes</h2>
+    
+    <div class="card-grid">
+      <div class="card red">
+        <h4>Stanford Type A</h4>
+        <p><span class="tag-a">SURGICAL EMERGENCY</span></p>
+        <ul>
+          <li>Ascending aorta involvement</li>
+          <li>May extend to arch + descending</li>
+          <li>Mortality: 1-2% per hour without surgery</li>
+          <li>Immediate cardiothoracic consult</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h4>Stanford Type B</h4>
+        <p><span class="tag-b">MEDICAL +/- TEVAR</span></p>
+        <ul>
+          <li>Descending aorta only</li>
+          <li>After left subclavian artery</li>
+          <li>Medical management first line</li>
+          <li>TEVAR if complicated</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Acute Aortic Syndromes</h3>
+    <table class="classif-table">
+      <tr><th>Syndrome</th><th>Definition</th><th>Key Feature</th></tr>
+      <tr><td>Aortic Dissection</td><td>Tear in intima -> blood enters media -> propagates</td><td>Intimal flap on CTA</td></tr>
+      <tr><td>Intramural Hematoma (IMH)</td><td>Hemorrhage within media, no intimal tear</td><td>No flap, thickened wall</td></tr>
+      <tr><td>Penetrating Aortic Ulcer (PAU)</td><td>Ulceration through intima into media</td><td>Focal ulcer, often elderly</td></tr>
+    </table>
+
+    <h3>DeBakey Classification</h3>
+    <table class="classif-table">
+      <tr><th>Type</th><th>Origin</th><th>Extension</th><th>Stanford Equivalent</th></tr>
+      <tr><td>Type 1</td><td>Ascending</td><td>At least to arch, often beyond</td><td>Type A</td></tr>
+      <tr><td>Type 2</td><td>Ascending</td><td>Confined to ascending</td><td>Type A</td></tr>
+      <tr><td>Type 3</td><td>Descending</td><td>Extends distally</td><td>Type B</td></tr>
+    </table>
+  </div>
+
+  <!-- PANEL 2: ADD RISK SCORE -->
+  <div class="panel" id="panel-risk">
+    <h2>Aortic Dissection Detection (ADD) Risk Score</h2>
+    
+    <div class="card-grid">
+      <div class="card blue">
+        <h4>Category 1: High-Risk Conditions</h4>
+        <ul>
+          <li>Marfan syndrome / connective tissue disease</li>
+          <li>Known thoracic aortic aneurysm</li>
+          <li>Known aortic valve disease</li>
+          <li>Recent aortic manipulation</li>
+          <li>Family history of aortic disease</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h4>Category 2: High-Risk Pain</h4>
+        <ul>
+          <li>Abrupt onset (79% of dissections)</li>
+          <li>Severe intensity (73%)</li>
+          <li>Ripping or tearing quality (22%)</li>
+        </ul>
+      </div>
+      <div class="card red">
+        <h4>Category 3: High-Risk Exam</h4>
+        <ul>
+          <li>Focal neurologic deficit + pain</li>
+          <li>Hypotension or shock</li>
+          <li>New AI murmur + pain</li>
+          <li>Pulse deficit or SBP differential</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Score Interpretation</h3>
+    <div class="score-meter">
+      <span>Score 0</span>
+      <div class="meter-bar"><div class="meter-fill" style="width: 30%; background: #27ae60;"></div></div>
+      <span class="meter-label">4.3% risk</span>
+    </div>
+    <div class="score-meter">
+      <span>Score 1</span>
+      <div class="meter-bar"><div class="meter-fill" style="width: 60%; background: #e67e22;"></div></div>
+      <span class="meter-label">36.5% risk</span>
+    </div>
+    <div class="score-meter">
+      <span>Score 2+</span>
+      <div class="meter-bar"><div class="meter-fill" style="width: 90%; background: #c0392b;"></div></div>
+      <span class="meter-label">59.2% risk</span>
+    </div>
+
+    <div class="card green">
+      <h4>Rule-Out Strategy</h4>
+      <p>ADD-RS 0-1 + D-dimer &lt;500 ng/mL → rules out acute aortic syndrome (<strong>sensitivity >99%</strong>)</p>
+    </div>
+
+    <h3>Diagnostic Algorithm</h3>
+    <div class="algorithm-flow">
+      <div class="algorithm-step"><div class="algo-box">Suspected Aortic Syndrome</div><div class="algo-arrow">&#8595;</div></div>
+      <div class="algorithm-step"><div class="algo-box">Assess ADD Risk Score</div><div class="algo-arrow">&#8595;</div></div>
+      <div class="algo-branch">
+        <div class="algo-branch-item">Score >= 2 -> CTA chest/abdomen</div>
+        <div class="algo-branch-item">Score 1 -> D-dimer: <500 = low risk; >=500 = CTA</div>
+        <div class="algo-branch-item">Score 0 -> D-dimer: <500 = ruled out; >=500 = CTA</div>
+      </div>
+      <div class="algorithm-step"><div class="algo-box">CTA Positive?</div><div class="algo-arrow">&#8595;</div></div>
+      <div class="algo-branch">
+        <div class="algo-branch-item" style="border-left-color: #c0392b;">Type A -> Cardiothoracic surgery STAT</div>
+        <div class="algo-branch-item" style="border-left-color: #e67e22;">Type B -> Medical management +/- TEVAR</div>
+      </div>
+    </div>
+
+    <h3>Imaging Modalities</h3>
+    <table class="drug-table">
+      <tr><th>Modality</th><th>Sensitivity</th><th>Specificity</th><th>Notes</th></tr>
+      <tr><td>CTA (contrast)</td><td>96-100%</td><td>96-100%</td><td>Gold standard</td></tr>
+      <tr><td>TEE</td><td>97-99%</td><td>95-100%</td><td>Good if unstable, operator dependent</td></tr>
+      <tr><td>MRI</td><td>98-100%</td><td>97-100%</td><td>Not for acute unstable</td></tr>
+      <tr><td>Chest X-ray</td><td>64-82%</td><td>82-91%</td><td>Widened mediastinum</td></tr>
+      <tr><td>D-dimer</td><td>>95%</td><td>~50%</td><td>Rule-out only (low-intermediate prob)</td></tr>
+    </table>
+  </div>
+
+  <!-- PANEL 3: MANAGEMENT -->
+  <div class="panel" id="panel-manage">
+    <h2>ED Management of Aortic Dissection</h2>
+
+    <div class="card-grid">
+      <div class="card red">
+        <h4>Type A — Surgical Emergency</h4>
+        <ul>
+          <li>CT surgery consult STAT</li>
+          <li>BP: SBP 100-120 (MAP 60-75)</li>
+          <li>HR control: target ≤60 bpm</li>
+          <li>Pain control: IV opioids</li>
+          <li>1-2% mortality/hour without OR</li>
+        </ul>
+      </div>
+      <div class="card orange">
+        <h4>Type B — Medical +/- TEVAR</h4>
+        <ul>
+          <li>Uncomplicated: medical alone</li>
+          <li>SBP 100-120, HR ≤60</li>
+          <li style="color:#e67e22; font-weight:600;">TEVAR if:</li>
+          <li>Malperfusion, uncontrolled HTN</li>
+          <li>Rapid expansion, rupture, pain</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Drug Regimen</h3>
+    <table class="drug-table">
+      <tr><th>Order</th><th>Drug</th><th>Dose</th><th>Mechanism</th></tr>
+      <tr><td>1st line</td><td>Labetalol</td><td>20 mg IV bolus → 20-80 mg q10min or 0.5-2 mg/min</td><td>alpha + beta blocker</td></tr>
+      <tr><td>Alternative</td><td>Esmolol</td><td>500 mcg/kg load → 50-200 mcg/kg/min</td><td>beta1-selective, ultra-short</td></tr>
+      <tr><td>Add-on</td><td>Nicardipine</td><td>5 mg/hr, up 2.5 q5min (max 15 mg/hr)</td><td>CCB, if BB alone insufficient</td></tr>
+    </table>
+
+    <div class="card red">
+      <h4>WARNING</h4>
+      <p><strong>Nitroprusside alone is DANGEROUS</strong> — reflex tachycardia increases aortic wall stress (dP/dt). Always combine with beta-blocker first.</p>
+    </div>
+
+    <h3>Critical Pearls</h3>
+    <div class="card-grid">
+      <div class="card green">
+        <h4>Mortality</h4>
+        <p>1-2% per hour first 48h. 80% die from rupture or tamponade without treatment.</p>
+      </div>
+      <div class="card blue">
+        <h4>BP Reduction</h4>
+        <p>First hour: 10-20%. Next 23h: further 5-15%. No need for <120/80 in first 24h.</p>
+      </div>
+      <div class="card orange">
+        <h4>HTN Emergency vs Urgency</h4>
+        <p>Key distinction = presence of <strong>target organ damage</strong>, not just BP number.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 4: DRUGS -->
+  <div class="panel" id="panel-drugs">
+    <h2>IV Antihypertensives Quick Reference</h2>
+    <table class="drug-table">
+      <tr><th>Drug</th><th>Onset</th><th>Duration</th><th>Dose</th><th>Caution</th></tr>
+      <tr><td>Labetalol</td><td>5-10 min</td><td>3-6h</td><td>20 mg IV → 20-80 mg q10min (max 300)</td><td>Athma, HF, brady</td></tr>
+      <tr><td>Nicardipine</td><td>5-15 min</td><td>1-6h</td><td>5 mg/hr, up 2.5 q5min (max 15/hr)</td><td>No neg inotropic</td></tr>
+      <tr><td>Clevidipine</td><td>2-3 min</td><td>5-15 min</td><td>1-2 mg/hr, double q2min (max 32)</td><td>Lipid load, egg allergy</td></tr>
+      <tr><td>Esmolol</td><td>1-2 min</td><td>10-30 min</td><td>500 mcg/kg → 50-200 mcg/kg/min</td><td>beta1-selective</td></tr>
+      <tr><td>Nitroglycerin</td><td>2-5 min</td><td>15-30 min</td><td>10-20 mcg/min, up 10 q5min</td><td>Tolerance, HA</td></tr>
+      <tr><td>Nitroprusside</td><td>&lt;1 min</td><td>1-10 min</td><td>0.25-10 mcg/kg/min</td><td>Cyanide, reflex tachy</td></tr>
+      <tr><td>Hydralazine</td><td>5-20 min</td><td>2-6h</td><td>5-10 mg IV q20min</td><td>Reflex tachy, unpredict</td></tr>
+    </table>
+
+    <h3>Condition-Specific Targets</h3>
+    <table class="drug-table">
+      <tr><th>Condition</th><th>First-Line</th><th>Target</th><th>Speed</th></tr>
+      <tr><td>Aortic Dissection</td><td>Labetalol + Nicardipine</td><td>SBP 100-120, HR ≤60</td><td>Rapid (min)</td></tr>
+      <tr><td>Acute Pulm Edema</td><td>NTG IV + Furosemide</td><td>Reduce 20-25%</td><td>Over 1h</td></tr>
+      <tr><td>HTN Encephalopathy</td><td>Labetalol/Nicardipine</td><td>Reduce ≤25% 1st day</td><td>Gradual</td></tr>
+      <tr><td>Ischemic Stroke</td><td>Labetalol/Nicardipine</td><td>SBP &lt;185 (lysis), &lt;220 (no)</td><td>Per protocol</td></tr>
+      <tr><td>Hemorrhagic Stroke</td><td>Labetalol/Nicardipine</td><td>SBP &lt;140</td><td>Over 1-6h</td></tr>
+      <tr><td>Eclampsia</td><td>Hydralazine/Labetalol</td><td>SBP &lt;160</td><td>Over 30-60 min</td></tr>
+    </table>
+  </div>
+
+  <!-- PANEL 5: QUIZ -->
+  <div class="panel" id="panel-quiz">
+    <h2>Knowledge Check — Aortic Dissection</h2>
+    <div class="progress-bar"><div class="progress-fill" id="quizProgress" style="width: 0%;"></div></div>
+    <p style="color:#667788; margin-bottom: 15px;"><span id="quizCorrect">0</span> / <span id="quizTotal">0</span> correct</p>
+    <div id="quizContainer"></div>
+    <button class="btn btn-orange" onclick="resetQuiz()" style="margin-top: 15px;">Reset Quiz</button>
+  </div>
+
+  <!-- PANEL 6: FLASHCARDS -->
+  <div class="panel" id="panel-flash">
+    <h2>Flashcards — Tap to Reveal</h2>
+    <p style="color:#667788; margin-bottom: 15px;">Tap/click any card to flip it and see the answer.</p>
+    <div id="flashcardContainer"></div>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  { q: "What is the gold standard imaging for aortic dissection?", opts: ["Chest X-ray", "CTA with contrast", "TEE", "MRI"], correct: 1, feedback: "CTA has 96-100% sensitivity and specificity. TEE is an alternative if unstable." },
+  { q: "A patient presents with abrupt tearing chest pain, BP 80/40, and a new diastolic murmur. What is the ADD Risk Score?", opts: ["0 (low risk)", "1 (intermediate)", "2 (high risk)", "3 (very high)"], correct: 2, feedback: "Pain (cat.2) + shock (cat.3) + new AI murmur (cat.3) = score >=2. High risk = 59.2% have dissection." },
+  { q: "What is the first-line IV drug for aortic dissection BP control?", opts: ["Nitroprusside alone", "Labetalol", "Metoprolol", "Hydralazine"], correct: 1, feedback: "Labetalol provides both alpha (vasodilation) and beta (HR control) blockade. Nitroprusside alone causes reflex tachycardia." },
+  { q: "A type B aortic dissection patient has persistent pain and malperfusion. What is the next step?", opts: ["Medical management only", "TEVAR", "CT surgery consult", "Repeat CTA in 24h"], correct: 1, feedback: "Malperfusion + persistent pain are indications for TEVAR. Uncomplicated type B = medical alone." },
+  { q: "ADD-RS 1 + D-dimer 350 ng/mL. What does this mean?", opts: ["High risk, need CTA", "Ruled out (sens >99%)", "Intermediate risk, repeat D-dimer", "Inconclusive, need TEE"], correct: 1, feedback: "ADD-RS 0-1 + D-dimer <500 effectively rules out acute aortic syndrome with >99% sensitivity." },
+  { q: "What is the BP target in aortic dissection management?", opts: ["SBP <140, HR <100", "SBP 100-120, HR <=60", "MAP >65, HR <80", "SBP <160, HR <90"], correct: 1, feedback: "Target SBP 100-120 with HR <=60 to reduce dP/dt and aortic wall stress." },
+  { q: "What differentiates HTN emergency from HTN urgency?", opts: ["SBP >220", "Presence of target organ damage", "DBP >130", "Duration >24 hours"], correct: 1, feedback: "The KEY distinction is target organ damage (CNS, cardiac, renal, vascular). HTN emergency = IV therapy; urgency = oral therapy." },
+  { q: "A 50-year-old with Marfan syndrome presents with acute back pain. What is the minimum ADD risk score?", opts: ["0", "1", "2", "3"], correct: 1, feedback: "Marfan syndrome = category 1 condition (1 pt). Pain alone doesn't qualify for cat.2 unless abrupt/severe/tearing. Minimum score = 1." },
+  { q: "Which dissection classification divides into Type 1 (ascending to arch/distal), Type 2 (ascending only), Type 3 (descending)?", opts: ["Stanford", "DeBakey", "Penn", "Tintinalli"], correct: 1, feedback: "DeBakey: Type 1 (ascending to arch+), Type 2 (ascending only), Type 3 (descending). Stanford: Type A (ascending) vs Type B (descending)." },
+  { q: "Nitroprusside alone is discouraged in aortic dissection because:", opts: ["It causes cyanide toxicity", "Reflex tachycardia increases wall stress", "It does not lower BP enough", "It causes bradycardia"], correct: 1, feedback: "Reflex tachycardia increases dP/dt and aortic wall stress. Always combine with beta-blocker first, or use labetalol." },
+];
+
+function shuffle(a) { for(let i=a.length-1; i>0; i--) { let j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+const flashcards = shuffle([
+  { front: "Stanford Type A", back: "Ascending aorta involvement. Surgical emergency. Mortality 1-2%/hour. Immediate CT surgery consult." },
+  { front: "Stanford Type B", back: "Descending aorta only (after left subclavian). Medical management +/- TEVAR." },
+  { front: "ADD Risk Score Categories", back: "Cat 1: High-risk conditions (Marfan, AAA, family hx). Cat 2: Pain features (abrupt, severe, tearing). Cat 3: Exam findings (neuro deficit, shock, AI murmur, pulse deficit)." },
+  { front: "ADD-RS Interpretation", back: "Score 0 = 4.3%. Score 1 = 36.5%. Score >=2 = 59.2%." },
+  { front: "Dissection Rule-Out Strategy", back: "ADD-RS 0-1 + D-dimer <500 ng/mL -> rules out acute aortic syndrome (sens >99%)." },
+  { front: "Gold Standard Imaging", back: "CTA chest/abdomen with contrast. Sens/Spec 96-100%." },
+  { front: "BP Target in Dissection", back: "SBP 100-120 mmHg, HR <=60 bpm. Reduces dP/dt and aortic wall stress." },
+  { front: "First-Line Drug", back: "Labetalol. 20 mg IV bolus, then 20-80 mg q10min or 0.5-2 mg/min infusion. Alpha + beta blockade." },
+  { front: "Type A Management", back: "1) CT surgery STAT. 2) BP: SBP 100-120. 3) HR: <=60. 4) Pain control. 5) Labetalol first-line." },
+  { front: "TEVAR Indications", back: "Malperfusion, uncontrolled HTN, rapid expansion, rupture/impending rupture, persistent pain." },
+  { front: "HTN Emergency vs Urgency", back: "Emergency = target organ damage present (IV therapy). Urgency = no organ damage (oral therapy)." },
+  { front: "Nitroprusside Warning", back: "NEVER alone. Reflex tachycardia increases aortic wall stress. Always combine with BB or use labetalol." },
+  { front: "IMH vs PAU vs Dissection", back: "IMH = hemorrhage in media, no tear. PAU = ulcer through intima. Dissection = intimal tear with propagating blood." },
+  { front: "Mortality Without Treatment", back: "1-2%/hour first 48 hours. 80% die from aortic rupture or cardiac tamponade." },
+  { front: "BP Reduction Principles", back: "First hour: reduce 10-20%. Next 23h: further 5-15%. No need for <120/80 within 24h (except dissection)." },
+]);
+
+let currentQuiz = [];
+let quizCorrect = 0;
+let quizAnswered = 0;
+
+function renderQuiz() {
+  currentQuiz = shuffle([...quizData]);
+  quizCorrect = 0;
+  quizAnswered = 0;
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  document.getElementById('quizCorrect').textContent = '0';
+  document.getElementById('quizTotal').textContent = quizData.length;
+  document.getElementById('quizProgress').style.width = '0%';
+  
+  currentQuiz.forEach((item, idx) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'quiz-question';
+    qDiv.id = `q${idx}`;
+    
+    const qText = document.createElement('div');
+    qText.className = 'q-text';
+    qText.textContent = `${idx+1}. ${item.q}`;
+    qDiv.appendChild(qText);
+    
+    item.opts.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.textContent = opt;
+      btn.dataset.qi = idx;
+      btn.dataset.oi = oi;
+      btn.onclick = () => answerQuiz(idx, oi);
+      qDiv.appendChild(btn);
+    });
+    
+    const fb = document.createElement('div');
+    fb.className = 'quiz-feedback';
+    fb.id = `fb${idx}`;
+    qDiv.appendChild(fb);
+    
+    container.appendChild(qDiv);
+  });
+}
+
+function answerQuiz(qi, oi) {
+  const item = currentQuiz[qi];
+  const buttons = document.querySelectorAll(`#q${qi} .quiz-option`);
+  const fb = document.getElementById(`fb${qi}`);
+  
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.correct) b.classList.add('correct');
+    else if (i === oi) b.classList.add('wrong');
+  });
+  
+  if (oi === item.correct) {
+    quizCorrect++;
+    fb.className = 'quiz-feedback show correct';
+    fb.textContent = 'Correct! ' + item.feedback;
+  } else {
+    fb.className = 'quiz-feedback show wrong';
+    fb.textContent = 'Incorrect. ' + item.feedback;
+  }
+  
+  quizAnswered++;
+  document.getElementById('quizCorrect').textContent = quizCorrect;
+  document.getElementById('quizTotal').textContent = quizData.length;
+  document.getElementById('quizProgress').style.width = (quizAnswered / quizData.length * 100) + '%';
+}
+
+function resetQuiz() { renderQuiz(); }
+
+function renderFlashcards() {
+  const container = document.getElementById('flashcardContainer');
+  container.innerHTML = '';
+  flashcards.forEach((card, i) => {
+    const div = document.createElement('div');
+    div.className = 'flashcard';
+    div.onclick = () => div.classList.toggle('flipped');
+    div.innerHTML = `<div class="label">Card ${i+1}/${flashcards.length}</div>
+      <div class="front"><h3 style="margin-bottom:10px;">${card.front}</h3><p style="color:#8899aa;">Tap to reveal...</p></div>
+      <div class="back"><p>${card.back}</p></div>
+      <div class="hint">Tap to flip</div>`;
+    container.appendChild(div);
+  });
+}
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+  });
+});
+
+renderQuiz();
+renderFlashcards();
+</script>
+</body>
+</html>
